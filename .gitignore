@@ -1,0 +1,27 @@
+# Secrets (Kite API key/secret/access token)
+config.json
+.env
+.env.*
+
+# Generated market data and outputs (rebuild with yf_download.py / snapshot.py)
+data/
+snapshots/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Streamlit local secrets
+.streamlit/secrets.toml
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp

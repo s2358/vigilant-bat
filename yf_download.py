@@ -19,7 +19,7 @@ COLUMNS = {"Open": "open", "High": "high", "Low": "low", "Close": "close",
 EWMAC_SCALARS = {(16, 64): 4.10, (32, 128): 2.79, (64, 256): 1.91}  # (fast, slow) -> forecast scalar
 FORECAST_CAP = 20  # scaled forecasts are clipped to [-FORECAST_CAP, +FORECAST_CAP]
 EWMAC_WEIGHTS = {(16, 64): 0.42, (32, 128): 0.16, (64, 256): 0.42}  # (fast, slow) -> forecast weight
-FDM = 1.33  # forecast diversification multiplier
+FDM = 1.099  # forecast diversification multiplier
 
 
 def fetch_all(ticker):

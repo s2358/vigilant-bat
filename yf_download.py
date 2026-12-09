@@ -18,6 +18,8 @@ COLUMNS = {"Open": "open", "High": "high", "Low": "low", "Close": "close",
            "Adj Close": "adj_close", "Volume": "volume"}
 EWMAC_SCALARS = {(16, 64): 4.10, (32, 128): 2.79, (64, 256): 1.91}  # (fast, slow) -> forecast scalar
 FORECAST_CAP = 20  # scaled forecasts are clipped to [-FORECAST_CAP, +FORECAST_CAP]
+EWMAC_WEIGHTS = {(16, 64): 0.42, (32, 128): 0.16, (64, 256): 0.42}  # (fast, slow) -> forecast weight
+FDM = 1.33  # forecast diversification multiplier
 
 
 def fetch_all(ticker):
@@ -63,6 +65,15 @@ def add_ewmac(df):
     return df
 
 
+def add_combined_forecast(df):
+    """forecast_combined = sum(EWMAC_WEIGHTS[pair] * ewmac_<pair>_scaled) * FDM.
+    Empty on any row where one of the scaled forecasts is empty. Not capped."""
+    weighted = sum(w * df[f"ewmac_{fast}_{slow}_scaled"]
+                   for (fast, slow), w in EWMAC_WEIGHTS.items())
+    df["forecast_combined"] = weighted * FDM
+    return df
+
+
 def archive_old(ticker):
     pattern = re.compile(rf"^{re.escape(ticker)}_\d{{8}}_\d{{6}}\.csv$")
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
@@ -97,6 +108,7 @@ def main():
             continue
         df = add_ewma_vol(df, args.lam, args.seed_n)
         df = add_ewmac(df)
+        df = add_combined_forecast(df)
         archive_old(ticker)
         path = save_csv(ticker, df)
         print(f"{ticker}: {len(df)} rows, {df.index[0]} to {df.index[-1]} -> {path}")

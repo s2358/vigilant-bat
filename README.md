@@ -18,7 +18,7 @@ For Kite (optional): `cp config.example.json config.json` and fill in your API k
 |---|---|
 | `yf_download.py INFY.NS TCS.NS ^NSEI` | Full daily history from Yahoo Finance plus `ewma_vol_daily/annual` and `ewmac_*_raw/_norm/_scaled` columns (scaled = norm × forecast scalar: 4.10 for 16/64, 2.79 for 32/128, 1.91 for 64/256, capped at ±20), and `forecast_combined` = (0.42 × 16/64 + 0.16 × 32/128 + 0.42 × 64/256 scaled) × FDM 1.33 → `data/<TICKER>_<stamp>.csv` (older files move to `data/archive/`). Options: `--lambda 0.94 --seed-n 30`. |
 | `kite_download.py INFY TCS` | Daily OHLCV from Zerodha Kite → `data/` (needs `config.json`). |
-| `snapshot.py` | One row per ticker from the latest `data/` files: price, `std_dev` (1-day, INR), `daily_vol_pct`, plus live Yahoo `bid`/`ask`/`quote_time` → `snapshots/snapshot_<stamp>.csv`. Run after 15:30 IST for closing quotes. |
+| `snapshot.py` | One row per ticker from the latest `data/` files: price, `std_dev` (1-day, INR), `daily_vol_pct`, `forecast_combined`, plus live Yahoo `bid`/`ask`/`quote_time` → `snapshots/snapshot_<stamp>.csv`. Run after 15:30 IST for closing quotes. |
 | `streamlit run app.py` | Line charts for the downloaded tickers. |
 
 Tickers to track are listed in `watchlist_tickers.md`.

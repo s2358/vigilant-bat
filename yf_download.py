@@ -16,7 +16,7 @@ DATA_DIR = Path("data")
 ARCHIVE_DIR = DATA_DIR / "archive"
 COLUMNS = {"Open": "open", "High": "high", "Low": "low", "Close": "close",
            "Adj Close": "adj_close", "Volume": "volume"}
-EWMAC_PAIRS = [(16, 64), (32, 128), (64, 256)]
+EWMAC_SCALARS = {(16, 64): 4.10, (32, 128): 2.79, (64, 256): 1.91}  # (fast, slow) -> forecast scalar
 
 
 def fetch_all(ticker):
@@ -48,14 +48,17 @@ def add_ewma_vol(df, lam, seed_n):
 
 def add_ewmac(df):
     """EWMA crossover on adj_close, ewm(span=N, adjust=True).
-    raw = EWMA_fast - EWMA_slow; norm = raw / (adj_close * ewma_vol_daily).
+    raw = EWMA_fast - EWMA_slow; norm = raw / (adj_close * ewma_vol_daily);
+    scaled = norm * EWMAC_SCALARS[(fast, slow)] (no cap).
     Rows 0 .. slow-1 are empty."""
     p = df["adj_close"]
-    for fast, slow in EWMAC_PAIRS:
+    for (fast, slow), scalar in EWMAC_SCALARS.items():
         raw = p.ewm(span=fast, adjust=True).mean() - p.ewm(span=slow, adjust=True).mean()
         raw.iloc[:slow] = np.nan
+        norm = raw / (p * df["ewma_vol_daily"])
         df[f"ewmac_{fast}_{slow}_raw"] = raw
-        df[f"ewmac_{fast}_{slow}_norm"] = raw / (p * df["ewma_vol_daily"])
+        df[f"ewmac_{fast}_{slow}_norm"] = norm
+        df[f"ewmac_{fast}_{slow}_scaled"] = norm * scalar
     return df
 
 

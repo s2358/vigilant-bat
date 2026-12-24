@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Download daily OHLCV data for NSE tickers from Yahoo Finance.
+"""Download daily data for NSE tickers from Yahoo Finance and write
+date, adj_close, ewma_vol_daily, ewma_vol_annual, forecast_combined per ticker.
 
 Usage: python yf_download.py INFY.NS TCS.NS ^NSEI [--lambda 0.94] [--seed-n 30]
 """
@@ -20,6 +21,8 @@ EWMAC_SCALARS = {(16, 64): 4.10, (32, 128): 2.79, (64, 256): 1.91}  # (fast, slo
 FORECAST_CAP = 20  # scaled forecasts are clipped to [-FORECAST_CAP, +FORECAST_CAP]
 EWMAC_WEIGHTS = {(16, 64): 0.42, (32, 128): 0.16, (64, 256): 0.42}  # (fast, slow) -> forecast weight
 FDM = 1.099  # forecast diversification multiplier
+# Columns written to the CSV (date is the index). Other columns are computed but not saved.
+OUTPUT_COLUMNS = ["adj_close", "ewma_vol_daily", "ewma_vol_annual", "forecast_combined"]
 
 
 def fetch_all(ticker):
@@ -85,7 +88,7 @@ def archive_old(ticker):
 def save_csv(ticker, df):
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     path = DATA_DIR / f"{ticker}_{stamp}.csv"
-    df.to_csv(path)
+    df[OUTPUT_COLUMNS].to_csv(path)
     return path
 
 
